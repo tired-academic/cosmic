@@ -1,0 +1,58 @@
+# Development directories, generated directories, other guff
+build/
+build-*/
+cmake-build-*/
+vendor/
+source/generated/
+include/generated/
+
+# Hidden directories, clangd LSP, etc.
+.cache/
+.index/
+.idea/
+.clion/
+.vs/
+.DS_Store
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+CMakeUserPresets.json
+
+# Windows libraries, executables, compiler outputs
+*.exe
+*.dll
+*.map
+*.exp
+*.ilk
+*.lib
+*.obj
+*.pdb
+*.res
+
+# Linux/macOS objects, binaries, compiler outputs
+*.o
+*.a
+*.out
+*.so
+*.so.*
+*.dylib
+*.dSYM/
+*.app/
+
+# Intermediate compiler outputs
+*.[Ii]
+*.ii
+
+# Temporary files, temp dirs
+logs/
+tmp/
+crash/
+*.dump
+*.dmp
+*.log
+
+# Setup completion flag
+*.cdone
