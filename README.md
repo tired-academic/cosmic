@@ -3,20 +3,10 @@
 
 This is the primary development repository for Cosmic, **an experimental, work-in-progress** generalist game engine, for reasonable developers.
 
-## Technology
+## Setup
 
-This engine is implemented mostly in C++, relying also upon a lot of dependencies, all of which are handled by CMake. Well, to the best of our ability. A lot of pre-project setup is done automagically with the setup shell script (or batch script on Windows machines).
+Setup instructions can be found in the [`BUILDING.md`](./BUILDING.md) markdown file for a general guide on setting up, configuring, and compiling the Cosmic project.
 
-```sh
-# On Linux or macOS
-user@machine cosmic ~ sh ./setup.sh
-```
+## License
 
-```bat
-rem On Windows machines (Command Prompt)
-X:\Cosmic setup.cmd
-```
-```ps1
-# Windows Powershell
-X:\Cosmic cmd /c setup.cmd
-```
+This project is released as open-source software under the permissive zlib license.
