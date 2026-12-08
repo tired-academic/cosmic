@@ -1,7 +1,7 @@
 # Cosmic
 > *Cosmic is a reasonable, open-source game engine for reasonable developers.*
 
-This is the primary development repository for Cosmic, **an experimental, work-in-progress** generalist game engine, for reasonable developers.
+This is the primary development repository for Cosmic, **an experimental** 3D game engine, for reasonable developers.
 
 ## Setup
 
