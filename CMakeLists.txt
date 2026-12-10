@@ -7,17 +7,44 @@ project(Cosmic
     LANGUAGES C CXX
 )
 
-## ----------------------------------------------------------------------------
-## General Project Pre-Setup
-## ----------------------------------------------------------------------------
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE "Debug" CACHE STRING "Build type" FORCE)
+endif()
 
 message(STATUS "Building Cosmic in ${CMAKE_BUILD_TYPE} mode")
 
 ## ----------------------------------------------------------------------------
-## Ensuring some stdlib stuff exists
+## Pre-Setup, checking out user config options
 ## ----------------------------------------------------------------------------
 
-include(CheckIncludeFile)
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+option(COSMIC_BUILD_EDITOR "Build the Cosmic editor." OFF)
+
+set(COSMIC_GRAPHICS_BACKEND "SDL" CACHE STRING "What graphical backend you want Cosmic to use.")
+
+set(COSMIC_SUPPORTED_GRAPHICS_BACKENDS
+    "SDL"
+    "Metal"
+)
+
+if(NOT COSMIC_GRAPHICS_BACKEND IN_LIST COSMIC_SUPPORTED_GRAPHICS_BACKENDS)
+    message(FATAL_ERROR
+        "'${COSMIC_GRAPHICS_BACKEND}' is not a supported graphics backend."
+    )
+endif()
+
+## ----------------------------------------------------------------------------
+## Ensuring some stdlib stuff exists
+## ----------------------------------------------------------------------------
 
 include(CheckIncludeFile)
 
@@ -39,7 +66,7 @@ foreach(HEADER IN LISTS COSMIC_REQUIRED_C_HEADERS)
     if(NOT COSMIC_HAS_${HEADER_ID})
         message(FATAL_ERROR
             "Required C header '${HEADER}' is missing. "
-            "Please verify your compiler installation."
+            "Please verify your compiler installation and standard headers."
         )
     endif()
 endforeach()
@@ -79,7 +106,7 @@ foreach(HEADER IN LISTS COSMIC_REQUIRED_CXX_HEADERS)
     if(NOT COSMIC_HAS_CXX_${HEADER_ID})
         message(FATAL_ERROR
             "Required C++ header '${HEADER}' is missing. "
-            "Please verify your compiler and standard library."
+            "Please verify your compiler and standard libraries."
         )
     endif()
 endforeach()
@@ -87,11 +114,12 @@ endforeach()
 message(STATUS "C++ includes found!")
 
 ## ----------------------------------------------------------------------------
-## Dependency Collection
+## Dependency Collection (core dependencies that must be present)
 ## ----------------------------------------------------------------------------
 
 include(FetchContent)
 
+## Miniaudio is small, provides all the bits we need and is public domain
 FetchContent_Declare(
     miniaudio
     GIT_REPOSITORY https://github.com/mackron/miniaudio.git
@@ -99,23 +127,265 @@ FetchContent_Declare(
     SYSTEM
     EXCLUDE_FROM_ALL
 )
+FetchContent_MakeAvailable(miniaudio)
 
+## Jolt physics is under the MIT license, zlib but wordier
+## You may see errors about missing a Vulkan SDK or DXC on macOS,
+## this is intended behavior.
 FetchContent_Declare(
     joltphysics
     GIT_REPOSITORY https://github.com/jrouwe/JoltPhysics.git
     GIT_TAG v5.7.0
-    SYSTEM
-    EXCLUDE_FROM_ALL
-)   
-
-FetchContent_Declare(
-    sdl
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG release-3.4.22
+    SOURCE_SUBDIR Build
     SYSTEM
     EXCLUDE_FROM_ALL
 )
+FetchContent_MakeAvailable(joltphysics)
+
+## Spiffy compression, and the source of our license, how compatible
+FetchContent_Declare(
+    zlib
+    GIT_REPOSITORY https://github.com/madler/zlib.git
+    GIT_TAG v1.4
+    SYSTEM
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(zlib)
+
+## GLM, because re-writing math would hurt my bones
+FetchContent_Declare(
+    glm
+    GIT_REPOSITORY https://github.com/g-truc/glm.git
+    GIT_TAG 1.0.3
+    SYSTEM
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(glm)
+
+## ----------------------------------------------------------------------------
+## Dependency Collection (Part 2 | Now with if statements!)
+## ----------------------------------------------------------------------------
+
+## ----------------------------------------------------------------------------
+## Dependency Collection (Part 2 | Now with if statements!)
+## ----------------------------------------------------------------------------
+
+if(COSMIC_GRAPHICS_BACKEND STREQUAL "SDL")
+    message(STATUS "Building Cosmic with an SDL backend...")
+
+    FetchContent_Declare(
+        sdl3
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+        GIT_TAG release-3.4.20
+        SYSTEM
+        EXCLUDE_FROM_ALL
+    )
+    FetchContent_MakeAvailable(sdl3)
+
+elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
+    message(STATUS "Building Cosmic with the Metal backend & enabling Swift")
+
+    enable_language(Swift)
+
+    find_library(COSMIC_METAL_FRAMEWORK Metal REQUIRED)
+    find_library(COSMIC_METALKIT_FRAMEWORK MetalKit REQUIRED)
+    find_library(COSMIC_FOUNDATION_FRAMEWORK Foundation REQUIRED)
+    find_library(COSMIC_QUARTZCORE_FRAMEWORK QuartzCore REQUIRED)
+endif()
 
 ## ----------------------------------------------------------------------------
 ## Source and Header Collection
 ## ----------------------------------------------------------------------------
+
+## ----------------------------------------------------------------------------
+## Source and Header Collection
+## ----------------------------------------------------------------------------
+
+file(GLOB_RECURSE COSMIC_CORE_SOURCES
+    CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/source/core/*.c"
+    "${PROJECT_SOURCE_DIR}/source/core/*.cpp"
+    "${PROJECT_SOURCE_DIR}/source/core/*.cc"
+    "${PROJECT_SOURCE_DIR}/source/core/*.cxx"
+)
+
+file(GLOB_RECURSE COSMIC_PUBLIC_HEADERS
+    CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/include/cosmic/*.h"
+    "${PROJECT_SOURCE_DIR}/include/cosmic/*.hpp"
+    "${PROJECT_SOURCE_DIR}/include/cosmic/*.hh"
+    "${PROJECT_SOURCE_DIR}/include/cosmic/*.hxx"
+)
+
+## Collect only the active graphics backend.
+string(TOLOWER "${COSMIC_GRAPHICS_BACKEND}" COSMIC_BACKEND_DIR)
+
+file(GLOB_RECURSE COSMIC_BACKEND_SOURCES
+    CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/source/backends/${COSMIC_BACKEND_DIR}/*.c"
+    "${PROJECT_SOURCE_DIR}/source/backends/${COSMIC_BACKEND_DIR}/*.cpp"
+    "${PROJECT_SOURCE_DIR}/source/backends/${COSMIC_BACKEND_DIR}/*.cc"
+    "${PROJECT_SOURCE_DIR}/source/backends/${COSMIC_BACKEND_DIR}/*.cxx"
+)
+
+if(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
+    file(GLOB_RECURSE COSMIC_SWIFT_SOURCES
+        CONFIGURE_DEPENDS
+        "${PROJECT_SOURCE_DIR}/source/backends/metal/*.swift"
+    )
+endif()
+
+set(COSMIC_SOURCES
+    ${COSMIC_CORE_SOURCES}
+    ${COSMIC_BACKEND_SOURCES}
+    ${COSMIC_PUBLIC_HEADERS}
+)
+
+## ----------------------------------------------------------------------------
+## Cosmic Engine Target
+## ----------------------------------------------------------------------------
+
+add_library(cosmic SHARED ${COSMIC_SOURCES})
+add_library(Cosmic::Cosmic ALIAS cosmic)
+
+target_include_directories(cosmic
+    PUBLIC
+        "${PROJECT_SOURCE_DIR}/include"
+    PRIVATE
+        "${PROJECT_SOURCE_DIR}/source"
+)
+
+target_compile_features(cosmic
+    PUBLIC
+        c_std_17
+        cxx_std_23
+)
+
+target_link_libraries(cosmic
+    PRIVATE
+        miniaudio
+        Jolt
+        zlibstatic
+        glm::glm
+)
+
+target_compile_definitions(cosmic
+    PRIVATE
+        COSMIC_BUILD_LIBRARY
+)
+
+set_target_properties(cosmic PROPERTIES
+    OUTPUT_NAME "cosmic"
+    VERSION "${PROJECT_VERSION}"
+    SOVERSION "${PROJECT_VERSION_MAJOR}"
+    POSITION_INDEPENDENT_CODE ON
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+)
+
+## ----------------------------------------------------------------------------
+## Cosmic Editor Target (Optional)
+## ----------------------------------------------------------------------------
+
+if(COSMIC_BUILD_EDITOR)
+    message(STATUS "Cosmic editor enabled.")
+
+    file(GLOB_RECURSE COSMIC_EDITOR_SOURCES
+        CONFIGURE_DEPENDS
+        "${PROJECT_SOURCE_DIR}/source/editor/*.c"
+        "${PROJECT_SOURCE_DIR}/source/editor/*.cpp"
+        "${PROJECT_SOURCE_DIR}/source/editor/*.cc"
+        "${PROJECT_SOURCE_DIR}/source/editor/*.cxx"
+    )
+
+    add_executable(cosmic-editor ${COSMIC_EDITOR_SOURCES})
+
+    target_link_libraries(cosmic-editor
+        PRIVATE
+            Cosmic::Cosmic
+    )
+
+    set_target_properties(cosmic-editor PROPERTIES
+        OUTPUT_NAME "cosmic-editor"
+    )
+else()
+    message(STATUS "Cosmic editor disabled.")
+endif()
+
+## ----------------------------------------------------------------------------
+## Graphics Backend Configuration
+## ----------------------------------------------------------------------------
+
+if(COSMIC_GRAPHICS_BACKEND STREQUAL "SDL")
+    target_link_libraries(cosmic
+        PRIVATE
+            SDL3::SDL3
+    )
+
+    target_compile_definitions(cosmic
+        PRIVATE
+            COSMIC_BACKEND_SDL
+    )
+
+elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
+    target_compile_definitions(cosmic
+        PRIVATE
+            COSMIC_BACKEND_METAL
+    )
+
+    target_link_libraries(cosmic
+        PRIVATE
+            ${COSMIC_METAL_FRAMEWORK}
+            ${COSMIC_METALKIT_FRAMEWORK}
+            ${COSMIC_FOUNDATION_FRAMEWORK}
+            ${COSMIC_QUARTZCORE_FRAMEWORK}
+    )
+
+    if(COSMIC_SWIFT_SOURCES)
+        add_library(cosmic-metal-swift STATIC
+            ${COSMIC_SWIFT_SOURCES}
+        )
+
+        target_link_libraries(cosmic-metal-swift
+            PRIVATE
+                ${COSMIC_METAL_FRAMEWORK}
+                ${COSMIC_METALKIT_FRAMEWORK}
+                ${COSMIC_FOUNDATION_FRAMEWORK}
+                ${COSMIC_QUARTZCORE_FRAMEWORK}
+        )
+
+        target_link_libraries(cosmic
+            PRIVATE
+                cosmic-metal-swift
+        )
+    endif()
+endif()
+
+## ----------------------------------------------------------------------------
+## Build Output Configuration
+## ----------------------------------------------------------------------------
+
+set_target_properties(cosmic PROPERTIES
+    ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib"
+    LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib"
+    RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin"
+)
+
+if(COSMIC_BUILD_EDITOR)
+    set_target_properties(cosmic-editor PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin"
+    )
+endif()
+
+## ----------------------------------------------------------------------------
+## Configuration Summary
+## ----------------------------------------------------------------------------
+
+message(STATUS "")
+message(STATUS "Cosmic ${PROJECT_VERSION}")
+message(STATUS "  Target system:    ${CMAKE_SYSTEM_NAME}")
+message(STATUS "  Architecture:     ${CMAKE_SYSTEM_PROCESSOR}")
+message(STATUS "  Graphics backend: ${COSMIC_GRAPHICS_BACKEND}")
+message(STATUS "  Build editor:     ${COSMIC_BUILD_EDITOR}")
+message(STATUS "  C standard:       ${CMAKE_C_STANDARD}")
+message(STATUS "  C++ standard:     ${CMAKE_CXX_STANDARD}")
+message(STATUS "")
