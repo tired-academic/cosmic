@@ -6,6 +6,7 @@
 /// These are Cosmic's graphics headers, these are meant to be very opaque when
 /// compared to their actual per-backend implementation, which you can find in
 /// 'source/backends/xxx/*.cpp' or 'source/backends/xxx/*.c'
+/// Or 'source/backends/metal/*.swift' if you're working in macOS.
 ///
 /// This was intentional, as it reduces risk of platform collision. Wherein
 /// concepts from, say, Vulkan, would incompatibly overlap with say, Metal.
