@@ -21,7 +21,7 @@
 
 enum CGraphicsSysFlags : std::uint64_t
 {
-    GSYS_NONE               = 0ULL,
+    GSYS_UNUSED             = 0ULL,
     GSYS_DEBUG              = 1ULL << 0,
     GSYS_VERBOSE            = 1ULL << 1,
     GSYS_RUNTIME_VALIDATION = 1ULL << 2,
@@ -31,6 +31,7 @@ enum CGraphicsSysFlags : std::uint64_t
 
 enum CGraphicsContextStatus : std::uint32_t
 {
+    CTX_UNUSED          = 0U,
     CTX_OK              = 1U << 0,
     CTX_DEVICE_ERROR    = 1U << 1,
     CTX_SYSTEM_ERROR    = 1U << 2,
@@ -39,6 +40,9 @@ enum CGraphicsContextStatus : std::uint32_t
     CTX_BUSY            = 1U << 5,
     CTX_LOST            = 1U << 6,
 };
+
+// Forward declare, this is filled out by the per-platform bits.
+struct CGraphicsCtxImpl;
 
 struct CGraphicsSettings
 {
@@ -56,18 +60,39 @@ struct CGraphicsSettings
     std::uint8_t colour_bits = 32;
     std::uint8_t depth_bits = 24;
     std::uint8_t stencil_bits = 8;
-
-    std::uint16_t display_index = 0;
 };
 
 struct CGraphicsContext
 {
-    std::uint8_t version;           // API version
-    CGraphicsSettings settings;     // Struct holding context settings
+    std::string name;                   // Human-readable name, "Mtl", "SDL", "Dx12", etc.
+    std::string uuid;                   // UUIDv7 just in case we allow multiple contexts at once
+    CGraphicsSettings settings;         // Struct holding context settings
+    CGraphicsCtxImpl* impl = nullptr;   // Opaque pointer to the platform guts
 };
 
-EXPORT CGraphicsSettings createFromSysInfo();
+// This does hardware detection magic with the backend impl and system info.
+// This is all on a best-effort basis.
+EXPORT CGraphicsSettings createFromHardware();
 
-EXPORT CGraphicsSettings createFromParams(std::string title, std::uint16_t w, std::uint16_t h, std::uint16_t r);
+// Creates a graphics settings struct from preset parameters. If you're in C++20
+// or greater, you do not need to use this function as there are better ways to
+// init this structure.
+EXPORT CGraphicsSettings createFromParams(
+    std::string title, 
+    std::uint16_t width, 
+    std::uint16_t height, 
+    std::uint16_t refresh_rate,
+    std::uint16_t m_width,
+    std::uint16_t m_height
+    );
 
-EXPORT CGraphicsContext init(const CGraphicsSettings settings, const std::uint64_t sysFlags);
+// Creates a graphics context based on provided params plus flags. Both are
+// optional, if `settings` is a null pointer, it will do best-effort automatic
+// creation. If no flags are passed in, no special flags will be applied.
+EXPORT CGraphicsContext init(const CGraphicsSettings* settings, const std::uint64_t sysFlags);
+
+// Deletes the context and does other engine cleanup on the context.
+EXPORT void destroy(CGraphicsContext ctx);
+
+// Simple checks on the parameters and returns a boolean result.
+EXPORT bool valid(CGraphicsSettings* settings);
