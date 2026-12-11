@@ -1,0 +1,6 @@
+module CosmicNative {
+    requires cplusplus
+
+    header "cosmic/Graphics.hpp"
+    export *
+}
