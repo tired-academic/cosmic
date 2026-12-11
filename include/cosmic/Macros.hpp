@@ -24,3 +24,13 @@
     #define EXPORT
     #define HIDDEN
 #endif
+
+#if defined(COSMIC_C_API)
+    #define CAPI extern "C"
+    #define CAPI_START extern "C" {
+    #define CAPI_END }
+#else
+    #define CAPI
+    #define CAPI_START
+    #define CAPI_END
+#endif
