@@ -13,9 +13,9 @@ import Foundation
 import CosmicNative
 
 public func isDeviceAvailable() -> Bool {
-    // todo
+    return MTLCreateSystemDefaultDevice() != nil
 }
 
 public func getContextStatus() -> CosmicNative.CGraphicsContextStatus {
-    // todo
+    return CosmicNative.CTX_OK
 }

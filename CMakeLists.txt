@@ -340,9 +340,22 @@ elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
             ${COSMIC_QUARTZCORE_FRAMEWORK}
     )
 
-    if(COSMIC_SWIFT_SOURCES)
+        if(COSMIC_SWIFT_SOURCES)
         add_library(cosmic-metal-swift STATIC
             ${COSMIC_SWIFT_SOURCES}
+        )
+
+        ## Allow Swift to discover Cosmic's native C++ module
+        target_include_directories(cosmic-metal-swift
+            PRIVATE
+                "${PROJECT_SOURCE_DIR}/include"
+        )
+
+        ## We need these so swiftc can actually use Cosmic as a module
+        target_compile_options(cosmic-metal-swift
+            PRIVATE
+                -cxx-interoperability-mode=default
+                "SHELL:-Xcc -std=c++23"
         )
 
         target_link_libraries(cosmic-metal-swift
@@ -368,6 +381,11 @@ set_target_properties(cosmic PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib"
     LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib"
     RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin"
+    VERSION "${PROJECT_VERSION}"
+    SOVERSION "${PROJECT_VERSION_MAJOR}"
+    POSITION_INDEPENDENT_CODE ON
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+    LINKER_LANGUAGE CXX
 )
 
 if(COSMIC_BUILD_EDITOR)
