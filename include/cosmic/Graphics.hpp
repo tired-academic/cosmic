@@ -72,27 +72,17 @@ struct CGraphicsContext
 };
 
 // This does hardware detection magic with the backend impl and system info.
-// This is all on a best-effort basis.
+// This is all on a best-effort basis. Initalizing with custom parameters
+// should be preferred where it is possible.
 EXPORT CGraphicsSettings createFromHardware();
-
-// Creates a graphics settings struct from preset parameters. If you're in C++20
-// or greater, you do not need to use this function as there are better ways to
-// init this structure.
-EXPORT CGraphicsSettings createFromParams(
-    std::string title, 
-    std::uint16_t width, 
-    std::uint16_t height, 
-    std::uint16_t refresh_rate,
-    std::uint16_t m_width,
-    std::uint16_t m_height
-    );
 
 // Creates a graphics context based on provided params plus flags. Both are
 // optional, if `settings` is a null pointer, it will do best-effort automatic
 // creation. If no flags are passed in, no special flags will be applied.
 EXPORT CGraphicsContext init(const CGraphicsSettings* settings, const std::uint64_t sysFlags);
 
-// Deletes the context and does other engine cleanup on the context.
+// Deletes the context from memory, does not return anything. Do not free any contexts
+// manually, let the engine take care of them.
 EXPORT void destroy(CGraphicsContext ctx);
 
 // Simple checks on the parameters and returns a boolean result.
