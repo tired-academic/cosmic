@@ -25,7 +25,8 @@
     #define HIDDEN
 #endif
 
-#if defined(COSMIC_C_API)
+// You never know when we'll need to force export a C ABI
+#if defined(COSMIC_C_API) && defined(__cplusplus)
     #define CAPI extern "C"
     #define CAPI_START extern "C" {
     #define CAPI_END }
