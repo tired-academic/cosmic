@@ -1,9 +1,47 @@
-#include <cosmic/Graphics.hpp>
+#include <limits>
+#include <cmath>
+
+#include "cosmic/Graphics.hpp"
 #include "MetalBridge.hpp"
 
 EXPORT CGraphicsSettings createFromHardware()
 {
-    return {};
+    const auto displayW = cosmic_mtl_display_width();
+    const auto displayH = cosmic_mtl_display_height();
+    const auto displayR = cosmic_mtl_display_refresh_rate();
+
+    constexpr auto maxRefresh = std::numeric_limits<uint16_t>::max();
+
+    return {
+        .title = "Cosmic App",
+
+        .width = static_cast<std::uint16_t>(
+            displayW > 0
+                ? std::min(displayW, 1280U)
+                : 1280U
+        ),
+
+        .height = static_cast<std::uint16_t>(
+            displayH > 0
+                ? std::min(displayH, 720U)
+                : 720U
+        ),
+
+        .refresh_rate = static_cast<std::uint16_t>(
+            std::isfinite(displayR) &&
+            displayR > 0 &&
+            displayR <= maxRefresh
+                ? std::round(displayR)
+                : 0
+        ),
+
+        .min_width = 0,
+        .min_height = 0,
+        .msaa_samples = 1,
+        .colour_bits = 32,
+        .depth_bits = 32,
+        .stencil_bits = 8,
+    };
 }
 
 EXPORT bool valid(const CGraphicsSettings* settings)

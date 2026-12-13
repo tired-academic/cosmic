@@ -80,7 +80,7 @@ set(COSMIC_REQUIRED_CXX_HEADERS
     array
     atomic
     chrono
-    cstddef
+    cmath
     cstdint
     filesystem
     functional
@@ -125,6 +125,8 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/mackron/miniaudio.git
     GIT_TAG 0.11.26
     SYSTEM
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(miniaudio)
@@ -138,6 +140,8 @@ FetchContent_Declare(
     GIT_TAG v5.7.0
     SOURCE_SUBDIR Build
     SYSTEM
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(joltphysics)
@@ -148,6 +152,8 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/madler/zlib.git
     GIT_TAG v1.4
     SYSTEM
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(zlib)
@@ -158,13 +164,11 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/g-truc/glm.git
     GIT_TAG 1.0.3
     SYSTEM
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
     EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(glm)
-
-## ----------------------------------------------------------------------------
-## Dependency Collection (Part 2 | Now with if statements!)
-## ----------------------------------------------------------------------------
 
 ## ----------------------------------------------------------------------------
 ## Dependency Collection (Part 2 | Now with if statements!)
@@ -178,6 +182,8 @@ if(COSMIC_GRAPHICS_BACKEND STREQUAL "SDL")
         GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
         GIT_TAG release-3.4.20
         SYSTEM
+        GIT_SHALLOW TRUE
+        GIT_PROGRESS TRUE
         EXCLUDE_FROM_ALL
     )
     FetchContent_MakeAvailable(sdl3)
@@ -205,16 +211,12 @@ file(GLOB_RECURSE COSMIC_CORE_SOURCES
     CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/source/core/*.c"
     "${PROJECT_SOURCE_DIR}/source/core/*.cpp"
-    "${PROJECT_SOURCE_DIR}/source/core/*.cc"
-    "${PROJECT_SOURCE_DIR}/source/core/*.cxx"
 )
 
 file(GLOB_RECURSE COSMIC_PUBLIC_HEADERS
     CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/include/cosmic/*.h"
     "${PROJECT_SOURCE_DIR}/include/cosmic/*.hpp"
-    "${PROJECT_SOURCE_DIR}/include/cosmic/*.hh"
-    "${PROJECT_SOURCE_DIR}/include/cosmic/*.hxx"
 )
 
 ## Collect only the active graphics backend.
@@ -224,8 +226,6 @@ file(GLOB_RECURSE COSMIC_BACKEND_SOURCES
     CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/source/backends/${COSMIC_BACKEND_DIR}/*.c"
     "${PROJECT_SOURCE_DIR}/source/backends/${COSMIC_BACKEND_DIR}/*.cpp"
-    "${PROJECT_SOURCE_DIR}/source/backends/${COSMIC_BACKEND_DIR}/*.cc"
-    "${PROJECT_SOURCE_DIR}/source/backends/${COSMIC_BACKEND_DIR}/*.cxx"
 )
 
 if(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
