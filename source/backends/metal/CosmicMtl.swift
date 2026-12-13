@@ -16,6 +16,28 @@ public func isDeviceAvailable() -> Bool {
     return MTLCreateSystemDefaultDevice() != nil
 }
 
-public func getContextStatus() -> CosmicNative.CGraphicsContextStatus {
-    return CosmicNative.CTX_OK
+
+// ----------------------------------------------------------------------------
+// This section below is exposed to C++ and will get weird.
+// Here be dragons, and not ARC managed memory!
+// ----------------------------------------------------------------------------
+
+@c
+public func cosmic_mtl_create(_ sysFlags: UInt64) -> UnsafeMutableRawPointer? {
+    guard let ctx = CGraphicsCtxImpl(sysFlags: sysFlags) else {
+        return nil
+    }
+
+    return Unmanaged.passRetained(ctx).toOpaque()
+}
+
+@c
+public func cosmic_mtl_destroy(_ ptr: UnsafeMutableRawPointer?) {
+    guard let ptr = ptr else {
+        return
+    }
+
+    Unmanaged<CGraphicsCtxImpl>
+        .fromOpaque(ptr)
+        .release()
 }

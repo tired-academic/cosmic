@@ -66,9 +66,10 @@ struct CGraphicsSettings
 struct CGraphicsContext
 {
     std::string name;                   // Human-readable name, "Mtl", "SDL", "Dx12", etc.
-    std::string uuid;                   // UUIDv7 just in case we allow multiple contexts at once
+    std::string uuid;                   // UUIDv4 just in case we allow multiple contexts at once
     CGraphicsSettings settings;         // Struct holding context settings
     CGraphicsCtxImpl* impl = nullptr;   // Opaque pointer to the platform guts
+    CGraphicsContextStatus status;
 };
 
 // This does hardware detection magic with the backend impl and system info.
@@ -79,11 +80,15 @@ EXPORT CGraphicsSettings createFromHardware();
 // Creates a graphics context based on provided params plus flags. Both are
 // optional, if `settings` is a null pointer, it will do best-effort automatic
 // creation. If no flags are passed in, no special flags will be applied.
-EXPORT CGraphicsContext init(const CGraphicsSettings* settings, const std::uint64_t sysFlags);
+EXPORT CGraphicsContext init(const CGraphicsSettings* settings = nullptr, std::uint64_t sysFlags = 0ULL);
 
 // Deletes the context from memory, does not return anything. Do not free any contexts
 // manually, let the engine take care of them.
-EXPORT void destroy(CGraphicsContext ctx);
+EXPORT void destroy(CGraphicsContext* ctx);
 
 // Simple checks on the parameters and returns a boolean result.
-EXPORT bool valid(CGraphicsSettings* settings);
+EXPORT bool valid(const CGraphicsSettings* settings);
+
+EXPORT void startFrame(CGraphicsContext* ctx);
+
+EXPORT void endFrame(CGraphicsContext* ctx);
