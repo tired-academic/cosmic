@@ -11,6 +11,7 @@
 import Metal
 import Foundation
 import CosmicNative
+import CoreGraphics
 
 public func isDeviceAvailable() -> Bool {
     return MTLCreateSystemDefaultDevice() != nil
@@ -22,7 +23,7 @@ public func isDeviceAvailable() -> Bool {
 // Here be dragons, and not ARC managed memory!
 // ----------------------------------------------------------------------------
 
-@c
+@_cdecl("cosmic_mtl_create")
 public func cosmic_mtl_create(_ sysFlags: UInt64) -> UnsafeMutableRawPointer? {
     guard let ctx = CGraphicsCtxImpl(sysFlags: sysFlags) else {
         return nil
@@ -31,7 +32,7 @@ public func cosmic_mtl_create(_ sysFlags: UInt64) -> UnsafeMutableRawPointer? {
     return Unmanaged.passRetained(ctx).toOpaque()
 }
 
-@c
+@_cdecl("cosmic_mtl_destroy")
 public func cosmic_mtl_destroy(_ ptr: UnsafeMutableRawPointer?) {
     guard let ptr = ptr else {
         return
@@ -42,8 +43,26 @@ public func cosmic_mtl_destroy(_ ptr: UnsafeMutableRawPointer?) {
         .release()
 }
 
+@_cdecl("cosmic_mtl_display_width")
+public func cosmic_mtl_display_width() -> UInt32 {
+    return UInt32(CGDisplayPixelsWide(CGMainDisplayID()))
+}
 
-@c
+@_cdecl("cosmic_mtl_display_height")
+public func cosmic_mtl_display_height() -> UInt32 {
+    return UInt32(CGDisplayPixelsHigh(CGMainDisplayID()))
+}
+
+@_cdecl("cosmic_mtl_display_refresh_rate")
+public func cosmic_mtl_display_refresh_rate() -> Double {
+    guard let mode = CGDisplayCopyDisplayMode(CGMainDisplayID()) else {
+        return 0.0
+    }
+
+    return mode.refreshRate
+}
+
+@_cdecl("cosmic_mtl_get_status")
 public func cosmic_mtl_get_status(_ ptr: UnsafeMutableRawPointer?) -> UInt32 {
     guard let ptr = ptr else {
         return CosmicNative.CTX_LOST.rawValue
@@ -56,7 +75,7 @@ public func cosmic_mtl_get_status(_ ptr: UnsafeMutableRawPointer?) -> UInt32 {
     return ctx.status
 }
 
-@c
+@_cdecl("cosmic_mtl_start_frame")
 public func cosmic_mtl_start_frame(_ ptr: UnsafeMutableRawPointer?) {
     guard let ptr = ptr else {
         return
@@ -70,7 +89,7 @@ public func cosmic_mtl_start_frame(_ ptr: UnsafeMutableRawPointer?) {
 }
 
 
-@c
+@_cdecl("cosmic_mtl_end_frame")
 public func cosmic_mtl_end_frame(_ ptr: UnsafeMutableRawPointer?) {
     guard let ptr = ptr else {
         return
