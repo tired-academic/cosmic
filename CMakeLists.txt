@@ -340,7 +340,7 @@ elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
             ${COSMIC_QUARTZCORE_FRAMEWORK}
     )
 
-        if(COSMIC_SWIFT_SOURCES)
+    if(COSMIC_SWIFT_SOURCES)
         add_library(cosmic-metal-swift STATIC
             ${COSMIC_SWIFT_SOURCES}
         )
@@ -357,6 +357,39 @@ elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
                 -cxx-interoperability-mode=default
                 "SHELL:-Xcc -std=c++23"
         )
+
+        # We need this to properly link Swift to C++
+        execute_process(
+            COMMAND "${CMAKE_Swift_COMPILER}" -print-target-info
+            OUTPUT_VARIABLE COSMIC_SWIFT_TARGET_INFO
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            COMMAND_ERROR_IS_FATAL ANY
+        )
+
+        string(JSON COSMIC_SWIFT_RUNTIME_PATHS
+            GET "${COSMIC_SWIFT_TARGET_INFO}"
+            paths runtimeLibraryPaths
+        )
+
+        string(JSON COSMIC_SWIFT_RUNTIME_PATH_COUNT
+            LENGTH "${COSMIC_SWIFT_RUNTIME_PATHS}"
+        )
+
+        if(COSMIC_SWIFT_RUNTIME_PATH_COUNT GREATER 0)
+            math(EXPR COSMIC_SWIFT_LAST_PATH
+                "${COSMIC_SWIFT_RUNTIME_PATH_COUNT} - 1"
+            )
+
+            foreach(INDEX RANGE ${COSMIC_SWIFT_LAST_PATH})
+                string(JSON SWIFT_LIB_PATH
+                    GET "${COSMIC_SWIFT_RUNTIME_PATHS}" ${INDEX}
+                )
+
+                target_link_directories(cosmic-metal-swift
+                    INTERFACE "${SWIFT_LIB_PATH}"
+                )
+            endforeach()
+        endif()
 
         target_link_libraries(cosmic-metal-swift
             PRIVATE

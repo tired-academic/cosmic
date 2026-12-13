@@ -41,3 +41,44 @@ public func cosmic_mtl_destroy(_ ptr: UnsafeMutableRawPointer?) {
         .fromOpaque(ptr)
         .release()
 }
+
+
+@c
+public func cosmic_mtl_get_status(_ ptr: UnsafeMutableRawPointer?) -> UInt32 {
+    guard let ptr = ptr else {
+        return CosmicNative.CTX_LOST.rawValue
+    }
+
+    let ctx = Unmanaged<CGraphicsCtxImpl>
+        .fromOpaque(ptr)
+        .takeUnretainedValue()
+
+    return ctx.status
+}
+
+@c
+public func cosmic_mtl_start_frame(_ ptr: UnsafeMutableRawPointer?) {
+    guard let ptr = ptr else {
+        return
+    }
+
+    let ctx = Unmanaged<CGraphicsCtxImpl>
+        .fromOpaque(ptr)
+        .takeUnretainedValue()
+
+    ctx.startFrame()
+}
+
+
+@c
+public func cosmic_mtl_end_frame(_ ptr: UnsafeMutableRawPointer?) {
+    guard let ptr = ptr else {
+        return
+    }
+
+    let ctx = Unmanaged<CGraphicsCtxImpl>
+        .fromOpaque(ptr)
+        .takeUnretainedValue()
+
+    ctx.endFrame()
+}
