@@ -19,9 +19,7 @@
 /// Also, we need to continue our promise of providing sane APIs to other developers.
 
 #include <memory>
-#include <string>
 
-#include "Macros.hpp"
 #include "ObjectId.hpp"
 #include "ObjectTraits.hpp"
 
@@ -32,8 +30,17 @@ class Object
 {
 public:
     const ObjId id = newRandom();
-    const ObjTraits<T> traits;
+
+    using Traits = ObjTraits<T>;
+
+    T* operator->() noexcept { return &m_instance; }
+
+    const T* operator->() const noexcept { return &m_instance; }
+
+    T& operator*() noexcept { return m_instance; }
+
+    const T& operator*() const noexcept { return m_instance; }
 
 private:
-    // todo
+    T m_instance{};
 };

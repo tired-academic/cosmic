@@ -14,7 +14,8 @@ import Metal
 import QuartzCore
 import CosmicNative
 
-// Class name must match the C++, refer to the C++ header for proper documentation.
+// Class name must match the C++!
+// TODO: document this ASAP
 final class CGraphicsCtxImpl {
     let device: any MTLDevice
     let commandQueue: any MTLCommandQueue

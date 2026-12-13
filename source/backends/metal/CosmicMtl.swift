@@ -17,7 +17,6 @@ public func isDeviceAvailable() -> Bool {
     return MTLCreateSystemDefaultDevice() != nil
 }
 
-
 // ----------------------------------------------------------------------------
 // This section below is exposed to C++ and will get weird.
 // Here be dragons, and not ARC managed memory!

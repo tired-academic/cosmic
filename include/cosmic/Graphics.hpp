@@ -40,6 +40,7 @@ enum CGraphicsContextStatus : std::uint32_t
     CTX_READY           = 1U << 4,
     CTX_BUSY            = 1U << 5,
     CTX_LOST            = 1U << 6,
+    CTX_OFFLINE         = 1U << 7,
 };
 
 // Forward declare, this is filled out by the per-platform bits.
@@ -69,7 +70,7 @@ struct CGraphicsContext
     std::string uuid;                   // UUIDv4 just in case we allow multiple contexts at once
     CGraphicsSettings settings;         // Struct holding context settings
     CGraphicsCtxImpl* impl = nullptr;   // Opaque pointer to the platform guts
-    CGraphicsContextStatus status;
+    CGraphicsContextStatus status;      // All important status flags, updated almost all the time.
 };
 
 // This does hardware detection magic with the backend impl and system info.
