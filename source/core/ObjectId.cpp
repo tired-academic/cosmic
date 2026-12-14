@@ -1,6 +1,6 @@
 #include <random>
 
-#include "cosmic/ObjectId.hpp"
+#include "cosmic/Objects/ObjectId.hpp"
 
 // Spooky anon namespace
 namespace

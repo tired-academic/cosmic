@@ -203,10 +203,6 @@ endif()
 ## Source and Header Collection
 ## ----------------------------------------------------------------------------
 
-## ----------------------------------------------------------------------------
-## Source and Header Collection
-## ----------------------------------------------------------------------------
-
 file(GLOB_RECURSE COSMIC_CORE_SOURCES
     CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/source/core/*.c"
@@ -253,6 +249,14 @@ target_include_directories(cosmic
         "${PROJECT_SOURCE_DIR}/include"
     PRIVATE
         "${PROJECT_SOURCE_DIR}/source"
+)
+
+include("${PROJECT_SOURCE_DIR}/cmake/GenerateObjHeader.cmake")
+
+list(LENGTH COSMIC_OBJECT_HEADERS COSMIC_OBJECT_HEADER_COUNT)
+
+message(STATUS
+    "Generated Object.hpp with ${COSMIC_OBJECT_HEADER_COUNT} headers."
 )
 
 target_compile_features(cosmic

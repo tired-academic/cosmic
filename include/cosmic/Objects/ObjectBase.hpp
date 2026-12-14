@@ -19,9 +19,10 @@
 /// Also, we need to continue our promise of providing sane APIs to other developers.
 
 #include <memory>
+#include <string_view>
 
-#include "ObjectId.hpp"
-#include "ObjectTraits.hpp"
+#include "cosmic/Objects/ObjectId.hpp"
+#include "cosmic/Objects/ObjectTraits.hpp"
 
 // The *Object*, the absolute base for all engine objects. Complicated, weird,
 // and uses a lot of modern C++ to work its magic.
@@ -40,6 +41,8 @@ public:
     T& operator*() noexcept { return m_instance; }
 
     const T& operator*() const noexcept { return m_instance; }
+
+    const std::string_view repr() const noexcept;
 
 private:
     T m_instance{};
