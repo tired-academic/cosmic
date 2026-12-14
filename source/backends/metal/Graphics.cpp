@@ -1,7 +1,7 @@
 #include <limits>
 #include <cmath>
 
-#include "cosmic/Graphics.hpp"
+#include "cosmic/Graphics/Graphics.hpp"
 #include "MetalBridge.hpp"
 
 EXPORT CGraphicsSettings createFromHardware()

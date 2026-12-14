@@ -1,14 +1,12 @@
 #pragma once
 
-#include "glm/common.hpp"
-#include "glm/fwd.hpp"
-
 #include <string>
+
+#include "cosmic/Math/Mat.hpp"
+#include "cosmic/Math/Vec.hpp"
 
 struct Actor
 {
     std::string name;
-    std::string id; 
-
-    glm::vec3 position;
+    std::string id;
 };

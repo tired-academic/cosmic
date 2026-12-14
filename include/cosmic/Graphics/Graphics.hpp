@@ -18,7 +18,7 @@
 #include <cstdint>
 #include <string>
 
-#include "Macros.hpp"
+#include "cosmic/Macros.hpp"
 
 enum CGraphicsSysFlags : std::uint64_t
 {

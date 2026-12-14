@@ -26,6 +26,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS OFF)
 
 option(COSMIC_BUILD_EDITOR "Build the Cosmic editor." OFF)
 
@@ -76,25 +77,16 @@ message(STATUS "C includes found!")
 include(CheckIncludeFileCXX)
 
 set(COSMIC_REQUIRED_CXX_HEADERS
-    algorithm
-    array
-    atomic
-    chrono
     cmath
     cstdint
-    filesystem
-    functional
     iostream
     memory
-    mutex
-    optional
     string
     string_view
     thread
     unordered_map
     utility
-    variant
-    vector
+    type_traits
 )
 
 foreach(HEADER IN LISTS COSMIC_REQUIRED_CXX_HEADERS)
@@ -243,6 +235,8 @@ set(COSMIC_SOURCES
 
 add_library(cosmic SHARED ${COSMIC_SOURCES})
 add_library(Cosmic::Cosmic ALIAS cosmic)
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 target_include_directories(cosmic
     PUBLIC
