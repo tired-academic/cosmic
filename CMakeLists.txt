@@ -162,6 +162,35 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glm)
 
+## cgltf - glTF/GLB model ingestion (MIT)
+set(CGLTF_INCLUDE_DIR "${PROJECT_BINARY_DIR}/_deps/cgltf")
+set(CGLTF_HEADER "${CGLTF_INCLUDE_DIR}/cgltf.h")
+
+if(NOT EXISTS "${CGLTF_HEADER}")
+    message(STATUS "Downloading cgltf...")
+
+    file(MAKE_DIRECTORY "${CGLTF_INCLUDE_DIR}")
+
+    file(DOWNLOAD
+        "https://raw.githubusercontent.com/jkuhlmann/cgltf/refs/heads/master/cgltf.h"
+        "${CGLTF_HEADER}.tmp"
+        TLS_VERIFY ON
+        SHOW_PROGRESS
+        STATUS CGLTF_DOWNLOAD_STATUS
+    )
+
+    list(GET CGLTF_DOWNLOAD_STATUS 0 CGLTF_DOWNLOAD_CODE)
+
+    if(NOT CGLTF_DOWNLOAD_CODE EQUAL 0)
+        file(REMOVE "${CGLTF_HEADER}.tmp")
+        message(FATAL_ERROR
+            "Failed to download cgltf: ${CGLTF_DOWNLOAD_STATUS}"
+        )
+    endif()
+
+    file(RENAME "${CGLTF_HEADER}.tmp" "${CGLTF_HEADER}")
+endif()
+
 ## ----------------------------------------------------------------------------
 ## Dependency Collection (Part 2 | Now with if statements!)
 ## ----------------------------------------------------------------------------
@@ -233,16 +262,23 @@ set(COSMIC_SOURCES
 ## Cosmic Engine Target
 ## ----------------------------------------------------------------------------
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 add_library(cosmic SHARED ${COSMIC_SOURCES})
 add_library(Cosmic::Cosmic ALIAS cosmic)
-
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set_target_properties(cosmic PROPERTIES
+    EXPORT_COMPILE_COMMANDS ON
+)
 
 target_include_directories(cosmic
     PUBLIC
         "${PROJECT_SOURCE_DIR}/include"
     PRIVATE
         "${PROJECT_SOURCE_DIR}/source"
+)
+
+target_include_directories(cosmic SYSTEM PRIVATE
+    "${CGLTF_INCLUDE_DIR}"
 )
 
 include("${PROJECT_SOURCE_DIR}/cmake/GenerateObjHeader.cmake")
