@@ -9,4 +9,15 @@
 /// All honesty, this could absolutely be C++ ... oh well.
 ///
 
-struct CglTFModel {};
+#include <stdint.h>
+#include <stddef.h>
+
+typedef struct CglTFModel CglTFModel;
+
+CglTFModel* loadModelFromPath(const char* path);
+
+CglTFModel* loadModelFromPtr(const void* mem, size_t size);
+
+void freeModel(CglTFModel* mdl);
+
+uint8_t getModelVersion(const CglTFModel* mdl);

@@ -1,6 +1,6 @@
 #pragma once
 
-/// Vector math wrappers for Cosmic. Math provided by GLM.
+/// Vector math wrappers for Cosmic.
 /// SPDX-License-Identifier: zlib
 
 #include <cosmic/Macros.hpp>

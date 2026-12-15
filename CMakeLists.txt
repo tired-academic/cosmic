@@ -327,8 +327,6 @@ if(COSMIC_BUILD_EDITOR)
         CONFIGURE_DEPENDS
         "${PROJECT_SOURCE_DIR}/source/editor/*.c"
         "${PROJECT_SOURCE_DIR}/source/editor/*.cpp"
-        "${PROJECT_SOURCE_DIR}/source/editor/*.cc"
-        "${PROJECT_SOURCE_DIR}/source/editor/*.cxx"
     )
 
     add_executable(cosmic-editor ${COSMIC_EDITOR_SOURCES})
