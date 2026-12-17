@@ -121,5 +121,14 @@ void freeModel(CglTFModel* model)
 
 char* getModelVersion(const CglTFModel* model)
 {
-    
+    char* version;
+    char* versMajor;
+    char* versMinor;
+    char* versPatch;
+
+    snprintf(versMajor, sizeof versMajor, "%d.", COSMIC_VERSION_MAJOR(model->version));
+    snprintf(versMinor, sizeof versMinor, "%d.", COSMIC_VERSION_MINOR(model->version));
+    snprintf(versPatch, sizeof versPatch, "%d", COSMIC_VERSION_PATCH(model->version));
+    snprintf(version, sizeof version, "%s%s%s", versMinor, versMinor, versPatch);
+    return version;
 }

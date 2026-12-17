@@ -3,7 +3,7 @@
 /// Vector math wrappers for Cosmic.
 /// SPDX-License-Identifier: zlib
 
-#include <cosmic/Macros.hpp>
+#include <cosmic/Macros.h>
 
 // Three-dimensional vector, extremely useful in many situations.
 struct Vec3
