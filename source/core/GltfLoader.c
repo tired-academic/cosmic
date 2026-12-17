@@ -1,32 +1,125 @@
 #define CGLTF_IMPLEMENTATION
 #include <cgltf.h>
 
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+
 #include "cosmic/Assets/GltfLoader.h"
 
 struct CglTFModel
 {
-    uint8_t version;
-    uint32_t meshCount;
-    uint32_t matCount;
+    uint32_t version;
+    uint64_t magic;
+    char modelId[192];
+    size_t meshCount;
+    size_t matCount;
     cgltf_data* data;
 };
 
 CglTFModel* loadModelFromPath(const char* path)
 {
+    cgltf_options options = {0};
+    cgltf_data* data = NULL;
 
+    cgltf_result result = cgltf_parse_file(&options, path, &data);
+
+    if (result != cgltf_result_success)
+        return NULL;
+
+    result = cgltf_load_buffers(&options, data, path);
+
+    if (result != cgltf_result_success)
+    {
+        cgltf_free(data);
+        return NULL;
+    }
+
+    CglTFModel* model = calloc(1, sizeof *model);
+
+    if (!model)
+    {
+        cgltf_free(data);
+        return NULL;
+    }
+
+    model->magic = COSMIC_MODEL_MAGIC;
+    model->version = COSMIC_MODEL_VERSION;
+    model->meshCount = data->meshes_count;
+    model->matCount = data->materials_count;
+    model->data = data;
+
+    return model;
 }
 
 CglTFModel* loadModelFromPtr(const void* mem, size_t size)
 {
+    if (!mem || !size)
+        return NULL;
 
+    if (size > SIZE_MAX - sizeof(CglTFModel))
+        return NULL;
+
+    CglTFModel* model = malloc(sizeof* model + size);
+
+    if (!model)
+        return NULL;
+
+    *model = (CglTFModel){0};
+
+    void* source = model + 1;
+    memcpy(source, mem, size);
+
+    cgltf_options options = {0};
+    cgltf_data* data = NULL;
+
+    cgltf_result result = cgltf_parse(
+        &options, source, size, &data
+    );
+
+    if (result != cgltf_result_success)
+        goto err;
+
+    result = cgltf_load_buffers(&options, data, NULL);
+
+    if (result != cgltf_result_success)
+        goto err;
+
+    for (size_t i = 0; i < data->buffers_count; ++i)
+    {
+        if (!data->buffers[i].data && data->buffers[i].size)
+            goto err;
+    }
+
+    result = cgltf_validate(data);
+
+    if (result != cgltf_result_success)
+        goto err;
+
+    model->magic = COSMIC_MODEL_MAGIC;
+    model->version = COSMIC_MODEL_VERSION;
+    model->meshCount = data->meshes_count;
+    model->matCount = data->materials_count;
+    model->data = data;
+    return model;
+
+err:
+    cgltf_free(data);
+    free(model);
+    return NULL;
 }
 
-void freeModel(CglTFModel* mdl)
+void freeModel(CglTFModel* model)
 {
+    if (!model) return;
 
+    model->magic = COSMIC_MODEL_MARKED;
+
+    cgltf_free(model->data);
+    free(model);
 }
 
-uint8_t getModelVersion(const CglTFModel* mdl)
+char* getModelVersion(const CglTFModel* model)
 {
-
+    
 }

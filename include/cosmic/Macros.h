@@ -5,6 +5,9 @@
 ///
 /// Utility is extremely important and cool. The C++ preprocessor is also
 /// quite useful. Cosmic leverages this quite a lot.
+///
+/// This header has been renamed to .H as part of a naming scheme change
+/// within Cosmic itself!
 
 #if defined(_WIN32) || defined(_WIN64)
     #ifndef NOMINMAX
@@ -25,13 +28,16 @@
     #define HIDDEN
 #endif
 
-// You never know when we'll need to force export a C ABI
-#if defined(COSMIC_C_API) && defined(__cplusplus)
-    #define CAPI extern "C"
-    #define CAPI_START extern "C" {
-    #define CAPI_END }
-#else
-    #define CAPI
-    #define CAPI_START
-    #define CAPI_END
-#endif
+#define COSMIC_MAKE_VERSION(major, minor, patch) \
+    (((uint32_t)(major) << 24) |                 \
+     ((uint32_t)(minor) << 16) |                 \
+     ((uint32_t)(patch)))
+
+#define COSMIC_VERSION_MAJOR(version) \
+    (((version) >> 24) & 0xFFu)
+
+#define COSMIC_VERSION_MINOR(version) \
+    (((version) >> 16) & 0xFFu)
+
+#define COSMIC_VERSION_PATCH(version) \
+    ((version) & 0xFFFFu)
