@@ -17,7 +17,7 @@ struct CglTFModel
     cgltf_data* data;
 };
 
-CglTFModel* loadModelFromPath(const char* path)
+EXPORT CglTFModel* loadModelFromPath(const char* path)
 {
     cgltf_options options = {0};
     cgltf_data* data = NULL;
@@ -52,7 +52,7 @@ CglTFModel* loadModelFromPath(const char* path)
     return model;
 }
 
-CglTFModel* loadModelFromPtr(const void* mem, size_t size)
+EXPORT CglTFModel* loadModelFromPtr(const void* mem, size_t size)
 {
     if (!mem || !size)
         return NULL;
@@ -109,7 +109,7 @@ err:
     return NULL;
 }
 
-void freeModel(CglTFModel* model)
+EXPORT void freeModel(CglTFModel* model)
 {
     if (!model) return;
 
@@ -119,7 +119,7 @@ void freeModel(CglTFModel* model)
     free(model);
 }
 
-char* getModelVersion(const CglTFModel* model)
+EXPORT char* getModelVersion(const CglTFModel* model)
 {
     char* version;
     char* versMajor;

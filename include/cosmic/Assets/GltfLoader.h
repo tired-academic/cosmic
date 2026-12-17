@@ -27,16 +27,16 @@ typedef struct CglTFModel CglTFModel;
 // Takes in a relative path to the model file (.gltf/.glb), reads it, validates it, parses it,
 // and returns a pointer to that loaded model information, as well as some info provided by
 // Cosmic. Returns `NULL` on failure.
-CglTFModel* loadModelFromPath(const char* path);
+EXPORT CglTFModel* loadModelFromPath(const char* path);
 
 // Take a non-null void-pointer + size to model information stored in memory and loads it
 // into a `CglTFModel` obeject. Returns `NULL` on failure.
-CglTFModel* loadModelFromPtr(const void* mem, size_t size);
+EXPORT CglTFModel* loadModelFromPtr(const void* mem, size_t size);
 
 // Free the model out of system memory.
-void freeModel(CglTFModel* mdl);
+EXPORT void freeModel(CglTFModel* mdl);
 
 // Return the version number baked into the `CglTFModel` directly.
 // You can also technically access this directly via `mdl.version` but you
 // will not get the human-friendly version.
-char* getModelVersion(const CglTFModel* mdl);
+EXPORT char* getModelVersion(const CglTFModel* mdl);
