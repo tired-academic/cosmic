@@ -59,6 +59,12 @@ argparser.add_argument(
     help="Skips all directories that pertain to assets or model files."
 )
 
+argparser.add_argument(
+    "--skip-code",
+    action="store_true",
+    help="Skips all scripting and compiled source code files where possible."
+)
+
 print(f"************ m2c migration utility ************")
 print(f"start time: {START_TIMESTAMP}")
 print()
