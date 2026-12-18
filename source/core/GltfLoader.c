@@ -11,11 +11,29 @@ struct CglTFModel
 {
     uint32_t version;
     uint64_t magic;
-    char modelId[192];
+    char modelId[256];
     size_t meshCount;
     size_t matCount;
     cgltf_data* data;
 };
+
+// Extraordinarily straightforward helper function, reads `path` and best-effort
+// grabs the file name+extension.
+static inline const char* extractFileNameFromPath(const char* path)
+{
+    if (!path)
+        return NULL;
+
+    const char* name = path;
+
+    for (const char* p = path; *p; ++p)
+    {
+        if (*p == '/' || *p == '\\')
+            name = p + 1;
+    }
+
+    return name;
+}
 
 EXPORT CglTFModel* loadModelFromPath(const char* path)
 {
@@ -26,6 +44,14 @@ EXPORT CglTFModel* loadModelFromPath(const char* path)
 
     if (result != cgltf_result_success)
         return NULL;
+
+    result = cgltf_validate(data);
+
+    if (result != cgltf_result_success)
+    {
+        cgltf_free(data);
+        return NULL;
+    }
 
     result = cgltf_load_buffers(&options, data, path);
 
@@ -48,6 +74,7 @@ EXPORT CglTFModel* loadModelFromPath(const char* path)
     model->meshCount = data->meshes_count;
     model->matCount = data->materials_count;
     model->data = data;
+    snprintf(model->modelId, sizeof model->modelId, "%.246s.%d.cmdl", extractFileNameFromPath(path), model->version);
 
     return model;
 }
@@ -131,4 +158,24 @@ EXPORT char* getModelVersion(const CglTFModel* model)
     snprintf(versPatch, sizeof versPatch, "%d", COSMIC_VERSION_PATCH(model->version));
     snprintf(version, sizeof version, "%s%s%s", versMinor, versMinor, versPatch);
     return version;
+}
+
+EXPORT uint8_t getModelVersionRaw(const CglTFModel *mdl)
+{
+    return mdl->version;
+}
+
+EXPORT size_t getModelMeshCount(const CglTFModel* mdl)
+{
+    return mdl->meshCount;
+}
+
+EXPORT size_t getModelMaterialCount(const CglTFModel* mdl)
+{
+    return mdl->matCount;
+}
+
+EXPORT const char* getModelId(const CglTFModel* mdl)
+{
+    return mdl->modelId;
 }

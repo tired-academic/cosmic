@@ -10,6 +10,7 @@
 ///
 
 #include <stddef.h>
+#include <stdint.h>
 
 #include "cosmic/Macros.h"
 
@@ -37,6 +38,17 @@ EXPORT CglTFModel* loadModelFromPtr(const void* mem, size_t size);
 EXPORT void freeModel(CglTFModel* mdl);
 
 // Return the version number baked into the `CglTFModel` directly.
-// You can also technically access this directly via `mdl.version` but you
-// will not get the human-friendly version.
+// Well, the human-friendly version of it and not raw hex version.
 EXPORT char* getModelVersion(const CglTFModel* mdl);
+
+// Returns the raw hex number for verison. Might be useful?
+EXPORT uint8_t getModelVersionRaw(const CglTFModel* mdl);
+
+// Returns how many meshes counted in the model by cgltf.
+EXPORT size_t getModelMeshCount(const CglTFModel* mdl);
+
+// Returns how many materials counted in the model by cgltf.
+EXPORT size_t getModelMaterialCount(const CglTFModel* mdl);
+
+// Returns the models Cosmic-internal modelId.
+EXPORT const char* getModelId(const CglTFModel* mdl);
