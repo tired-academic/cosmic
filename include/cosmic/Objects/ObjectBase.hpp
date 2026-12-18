@@ -16,6 +16,7 @@
 /// and metaprogramming in C++ before you attempt to make medium-large contributions.
 
 #include <string_view>
+#include <memory>
 
 #include "cosmic/Objects/ObjectId.hpp"
 #include "cosmic/Objects/ObjectTraits.hpp"
@@ -26,11 +27,15 @@ template<typename T, typename Allocator = std::allocator<T>>
 class Object
 {
 public:
+    Object() = default;
+
+    Object(const Object& other): m_instance(other.m_instance) {}
+
     const ObjId id = newRandom();
 
     using Traits = ObjTraits<T>;
 
-    T* operator->() noexcept { return &m_instance; }
+    T* operator->() noexcept { return std::addressof(m_instance); }
 
     const T* operator->() const noexcept { return &m_instance; }
 
