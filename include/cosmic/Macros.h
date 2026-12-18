@@ -29,9 +29,9 @@
 #endif
 
 #define COSMIC_MAKE_VERSION(major, minor, patch) \
-    (((uint32_t)(major) << 24) |                 \
-     ((uint32_t)(minor) << 16) |                 \
-     ((uint32_t)(patch)))
+    ((((uint32_t)(major) & 0xFFu) << 24) |       \
+     (((uint32_t)(minor) & 0xFFu) << 16) |       \
+     ((uint32_t)(patch) & 0xFFFFu))
 
 #define COSMIC_VERSION_MAJOR(version) \
     (((version) >> 24) & 0xFFu)

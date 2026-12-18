@@ -5,7 +5,7 @@ import argparse
 import sys
 import time
 import hashlib
-import pathlib
+from pathlib import Path
 
 class IncompatibleEngineException(Exception):
     """
@@ -27,10 +27,38 @@ class UnableToDetermineEngineException(Exception):
     an issue and properly tag it with `m2c-bug`
     """
 
-def main():
-    parser = argparse.ArgumentParser(
-        prog="m2c",
-        description="Migrate game engine projects to Cosmic. Open-Source under the zlib license."
-    )
+if __name__ != "__main__":
+    raise ImportError("m2c cannot run as an imported process or module.")
 
-if __name__ == "__main__": main()
+WORKING_DIRECTORY = Path.cwd()
+START_TIMESTAMP = int(time.time())
+
+argparser = argparse.ArgumentParser()
+
+argparser.add_argument(
+    "--project-dir",
+    type=Path,
+    help="Absolute path to the project to migrate."
+)
+
+argparser.add_argument(
+    "--project-engine",
+    type=str.lower,
+    help="Tells m2c what engine to assume."
+)
+
+argparser.add_argument(
+    "--skip-shaders",
+    action="store_true",
+    help="Skips all directories that pertain to shader source or intermediates."
+)
+
+argparser.add_argument(
+    "--skip-assets",
+    action="store_true",
+    help="Skips all directories that pertain to assets or model files."
+)
+
+print(f"************ m2c migration utility ************")
+print(f"start time: {START_TIMESTAMP}")
+print()
