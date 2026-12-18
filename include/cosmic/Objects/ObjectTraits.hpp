@@ -14,17 +14,17 @@
 /// to accomdate. It's not recommended to do this if you're fairly new
 /// to C++ development.
 
-#include "cosmic/Objects/Actor.hpp"
+// An example of what an ObjTraits struct should look like:
+// template<>
+// struct ObjTraits<Example>
+// {
+//     static constexpr bool cloneable = false;
+//     static constexpr bool seralisable = false;
+//     static constexpr bool interactible = false;
+//     static constexpr bool interactive = false;
+//     static constexpr bool resource = false;
+// }
 
 template<typename T>
 struct ObjTraits;
 
-template<>
-struct ObjTraits<Actor>
-{
-    static constexpr bool cloneable = true;
-    static constexpr bool serialisable = true;
-    static constexpr bool resource = false;
-    static constexpr bool interactive = true;
-    static constexpr bool interactable = true;
-};

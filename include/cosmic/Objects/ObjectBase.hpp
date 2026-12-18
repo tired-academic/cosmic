@@ -4,10 +4,9 @@
 /// SPDX-License-Identifier: zlib
 ///
 /// A very important part of the engine, objects! Objects are just about anything
-/// that you may interact with in the editor, or within code itself, things like:
-/// * textures
-/// * meshes
-/// * models
+/// that you may interact with in the editor, or within code itself. Generally,
+/// an Object is something you create and interact with in the greater context
+/// of a Scene in Cosmic.
 ///
 /// Are all extensions of the base object. This is one of the places where you
 /// will find the most extensive use of modern, dense C++. Not because it's cool,
@@ -15,10 +14,7 @@
 ///
 /// If you are new to C++, we highly recommend you do some reading on templates
 /// and metaprogramming in C++ before you attempt to make medium-large contributions.
-///
-/// Also, we need to continue our promise of providing sane APIs to other developers.
 
-#include <memory>
 #include <string_view>
 
 #include "cosmic/Objects/ObjectId.hpp"
@@ -42,7 +38,8 @@ public:
 
     const T& operator*() const noexcept { return m_instance; }
 
-    const std::string_view repr() const noexcept;
+    [[nodiscard]]
+    std::string_view repr() const noexcept;
 
 private:
     T m_instance{};
