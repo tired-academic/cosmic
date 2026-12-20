@@ -65,6 +65,12 @@ argparser.add_argument(
     help="Skips all scripting and compiled source code files where possible."
 )
 
+argparser.add_argument(
+    "--dry-run",
+    action="store_true",
+    help="Does not actually migrate, does all analysis and shows what would be changed."
+)
+
 print(f"************ m2c migration utility ************")
 print(f"start time: {START_TIMESTAMP}")
 print()

@@ -2,5 +2,7 @@ module CosmicNative {
     requires cplusplus
 
     header "cosmic/Graphics/Graphics.hpp"
+    header "cosmic/Graphics/Shaders.hpp"
+    header "cosmic/Macros.h"
     export *
 }

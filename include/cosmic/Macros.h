@@ -28,6 +28,18 @@
     #define HIDDEN
 #endif
 
+#if defined(COSMIC_GRAPHICS_BACKEND_VULKAN) && \
+    (defined(_WIN32) || defined(__linux__))
+    #define SHADER_LANG "hlsl"
+#elif defined(COSMIC_GRAPHICS_BACKEND_SDL) && \
+    (defined(__APPLE__) || defined(_WIN32) || defined(__linux__))
+    #define SHADER_LANG "glsl"
+#elif defined(COSMIC_GRAPHICS_BACKEND_METAL) && defined(__APPLE__)
+    #define SHADER_LANG "msl"
+#else
+    #error "Unsupported graphics backend and platform combination."
+#endif
+
 #define COSMIC_MAKE_VERSION(major, minor, patch) \
     ((((uint32_t)(major) & 0xFFu) << 24) |       \
      (((uint32_t)(minor) & 0xFFu) << 16) |       \

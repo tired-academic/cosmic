@@ -30,11 +30,17 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS OFF)
 
 option(COSMIC_BUILD_EDITOR "Build the Cosmic editor." OFF)
 
-set(COSMIC_GRAPHICS_BACKEND "SDL" CACHE STRING "What graphical backend you want Cosmic to use.")
+# Sane defaults are sane for a reason. use -DCOSMIC_GRAPHICS_BACKEND to change these
+if(NOT APPLE)
+    set(COSMIC_GRAPHICS_BACKEND "SDL" CACHE STRING "What graphical backend you want Cosmic to use.")
+else()
+    set(COSMIC_GRAPHICS_BACKEND "Metal" CACHE STRING "What graphical backend you want Cosmic to use.")
+endif()
 
 set(COSMIC_SUPPORTED_GRAPHICS_BACKENDS
     "SDL"
     "Metal"
+    "Vulkan"
 )
 
 if(NOT COSMIC_GRAPHICS_BACKEND IN_LIST COSMIC_SUPPORTED_GRAPHICS_BACKENDS)
@@ -56,6 +62,9 @@ set(COSMIC_REQUIRED_C_HEADERS
     stddef.h
     stdarg.h
     string.h
+    limits.h
+    memory.h
+    math.h
 )
 
 foreach(HEADER IN LISTS COSMIC_REQUIRED_C_HEADERS)
@@ -218,6 +227,14 @@ elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
     find_library(COSMIC_METALKIT_FRAMEWORK MetalKit REQUIRED)
     find_library(COSMIC_FOUNDATION_FRAMEWORK Foundation REQUIRED)
     find_library(COSMIC_QUARTZCORE_FRAMEWORK QuartzCore REQUIRED)
+elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "Vulkan")
+    if(APPLE)
+        message(FATAL_ERROR
+            "Cosmic does not support Vulkan on Apple platforms via MoltenVK."
+        )
+    endif()
+
+    find_package(Vulkan REQUIRED)
 endif()
 
 ## ----------------------------------------------------------------------------
@@ -303,10 +320,34 @@ target_link_libraries(cosmic
         glm::glm
 )
 
-target_compile_definitions(cosmic
-    PRIVATE
-        COSMIC_BUILD_LIBRARY
-)
+if(NOT COSMIC_BUILD_EDITOR)
+    target_compile_definitions(cosmic
+        PUBLIC
+            COSMIC_BUILD_LIBRARY
+    )
+else()
+    target_compile_definitions(cosmic
+        PUBLIC
+            COSMIC_BUILD_EDITOR
+    )
+endif()
+
+if(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
+    target_compile_definitions(cosmic
+        PUBLIC
+            COSMIC_GRAPHICS_BACKEND_METAL
+    )
+elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "SDL")
+    target_compile_definitions(cosmic
+        PUBLIC
+            COSMIC_GRAPHICS_BACKEND_SDL
+    )
+elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "Vulkan")
+    target_compile_definitions(cosmic
+        PUBLIC
+            COSMIC_GRAPHICS_BACKEND_VULKAN
+    )
+endif()
 
 set_target_properties(cosmic PROPERTIES
     OUTPUT_NAME "cosmic"
@@ -377,6 +418,10 @@ elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
             ${COSMIC_SWIFT_SOURCES}
         )
 
+        set_target_properties(cosmic-metal-swift PROPERTIES
+            EXPORT_COMPILE_COMMANDS OFF
+        )
+
         ## Allow Swift to discover Cosmic's native C++ module
         target_include_directories(cosmic-metal-swift
             PRIVATE
@@ -388,6 +433,7 @@ elseif(COSMIC_GRAPHICS_BACKEND STREQUAL "Metal")
             PRIVATE
                 -cxx-interoperability-mode=default
                 "SHELL:-Xcc -std=c++23"
+                "SHELL:-Xcc -DCOSMIC_GRAPHICS_BACKEND_METAL=1"
         )
 
         # We need this to properly link Swift to C++
