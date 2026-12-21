@@ -14,3 +14,18 @@ import Metal
 import Foundation
 import CosmicNative
 import CoreGraphics
+
+final class CShaderObj {
+    let library: MTLLibrary
+    let function: MTLFunction
+    let kind: CShaderKind
+
+    init?(library: MTLLibrary, function: MTLFunction, kind: CShaderKind) {
+        self.library = library
+        self.function = function
+        self.kind = kind
+    }
+}
+
+@_cdecl("cosmic_mtl_compile_shader_source")
+public func cosmic_mtl_compile_shader_source(_ source: UnsafePointer<CChar>?) -> UnsafeMutableRawPointer? {}

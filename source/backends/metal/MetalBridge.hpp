@@ -24,6 +24,6 @@ extern "C"
 #pragma region F: ShadersImpl.swift
 extern "C"
 {
-
+    void* cosmic_mtl_compile_shader_source(const char* source);
 }
 #pragma endregion

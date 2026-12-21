@@ -1,5 +1,6 @@
 #include <limits>
 #include <cmath>
+#include <uuid/uuid.h>
 
 #include "cosmic/Graphics/Graphics.hpp"
 #include "MetalBridge.hpp"
@@ -30,9 +31,7 @@ EXPORT CGraphicsSettings createFromHardware()
         .refresh_rate = static_cast<std::uint16_t>(
             std::isfinite(displayR) &&
             displayR > 0 &&
-            displayR <= maxRefresh
-                ? std::round(displayR)
-                : 0
+            displayR <= maxRefresh ? std::round(displayR) : 0
         ),
 
         .min_width = 0,
@@ -52,8 +51,7 @@ EXPORT bool valid(const CGraphicsSettings* settings)
     if (settings->width == 0 || settings->height == 0)
         return false;
 
-    if (settings->min_width > settings->width ||
-        settings->min_height > settings->height)
+    if (settings->min_width > settings->width || settings->min_height > settings->height)
         return false;
 
     return true;
@@ -64,9 +62,7 @@ EXPORT CGraphicsContext init(const CGraphicsSettings* settings, const std::uint6
 
     ctx.name = "Mtl";
 
-    ctx.settings = settings
-        ? *settings
-        : createFromHardware();
+    ctx.settings = settings ? *settings : createFromHardware();
 
     if (!valid(&ctx.settings))
         return ctx;
@@ -75,8 +71,11 @@ EXPORT CGraphicsContext init(const CGraphicsSettings* settings, const std::uint6
         cosmic_mtl_create(sysFlags)
     );
 
-    // TODO: Generate the context UUIDv4.
-    // A nullptr impl indicates creation failure.
+    ctx.uuid.resize(36);
+    
+    uuid_t _uuid;
+    uuid_generate_random(_uuid);
+    uuid_unparse_lower(_uuid, ctx.uuid.data());
 
     return ctx;
 }
